@@ -28,8 +28,17 @@ async function submit() {
   <div class="narrow">
     <h1>Регистрация</h1>
     <form @submit.prevent="submit">
-      <label>Email <input v-model="email" type="email" required /></label>
-      <label>Пароль (мин. 8 символов) <input v-model="password" type="password" required /></label>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" v-model="email" type="email" required />
+      </div>
+      <div class="field">
+        <div class="label-block">
+          <label for="password">Пароль</label>
+          <span class="hint">мин. 8 символов</span>
+        </div>
+        <input id="password" v-model="password" type="password" required />
+      </div>
       <button type="submit">Создать аккаунт</button>
       <p v-if="error" class="error">{{ error }}</p>
     </form>
