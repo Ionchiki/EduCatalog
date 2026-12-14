@@ -43,11 +43,14 @@ materialsRouter.post('/catalogs/:catalogId/materials', async (req, res, next) =>
   try {
     await assertCatalogOwner(req.params.catalogId, req.userId);
     const v = materialSchema.parse(req.body);
-    const [m] = await db('materials')
-      .insert({ catalog_id: req.params.catalogId, ...v })
-      .returning('*');
-    await refreshNormalization(m.id);
-    res.status(201).json(m);
+    const created = await db.transaction(async (trx) => {
+      const [row] = await trx('materials')
+        .insert({ catalog_id: req.params.catalogId, ...v })
+        .returning('*');
+      await refreshNormalization(row.id, trx);
+      return row;
+    });
+    res.status(201).json(created);
   } catch (e) {
     next(e);
   }
@@ -70,11 +73,14 @@ materialsRouter.patch('/materials/:id', async (req, res, next) => {
     if (!m) return res.status(404).json({ error: 'Material not found' });
     await assertCatalogOwner(m.catalog_id, req.userId);
     const v = materialSchema.partial().parse(req.body);
-    const [updated] = await db('materials')
-      .where({ id: m.id })
-      .update({ ...v, updated_at: new Date() })
-      .returning('*');
-    await refreshNormalization(updated.id);
+    const updated = await db.transaction(async (trx) => {
+      const [row] = await trx('materials')
+        .where({ id: m.id })
+        .update({ ...v, updated_at: new Date() })
+        .returning('*');
+      await refreshNormalization(row.id, trx);
+      return row;
+    });
     res.json(updated);
   } catch (e) {
     next(e);

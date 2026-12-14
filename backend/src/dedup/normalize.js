@@ -4,13 +4,25 @@ const STOP_WORDS = new Set([
   'под', 'без', 'при', 'через', 'после', 'до', 'не', 'как'
 ]);
 
+// Доменный словарь сокращений. Осторожно: не добавляйте сюда
+// неоднозначные токены (например предлог "по"), иначе испортите нормализацию.
+const ABBREVIATIONS = {
+  'бд': 'базы данных',
+  'субд': 'системы управления базами данных',
+  'англ': 'английский'
+};
+
 export function normalizeTitle(title) {
-  return String(title || '')
+  const cleaned = String(title || '')
     .toLowerCase()
     .replace(/ё/g, 'е')
     .replace(/[^a-zа-я0-9\s-]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+  return cleaned
+    .split(' ')
+    .map((w) => ABBREVIATIONS[w] || w)
+    .join(' ');
 }
 
 export function titleTokens(titleNorm) {
@@ -24,12 +36,16 @@ export function parseAuthor(raw) {
     .replace(/[^a-zа-я.\s-]/g, ' ')
     .split(/\s+/)
     .filter(Boolean);
-  const letters = tokens
-    .filter((t) => t.length <= 2 && /^[a-zа-я]\.?$/.test(t))
-    .map((t) => t.replace('.', ''));
-  const words = tokens.filter((t) => t.length > 2);
-  const surname = words[0] || '';
-  const initials = letters.slice(0, 2).sort().join('');
+  const words = tokens.filter((t) => t.replace(/\./g, '').length > 2);
+  const surname = (words[0] || '').replace(/\./g, '');
+  // Инициалы берём из ПЕРВЫХ БУКВ всех не-фамильных токенов,
+  // будь то полные имена ("Иван") или уже инициалы ("И.").
+  const initials = tokens
+    .filter((t) => t !== words[0])
+    .map((t) => t.replace(/\./g, '')[0] || '')
+    .filter(Boolean)
+    .sort()
+    .join('');
   return { surname, key: surname ? `${surname} ${initials}`.trim() : '' };
 }
 

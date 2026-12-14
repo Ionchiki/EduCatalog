@@ -19,13 +19,29 @@ export function titleSimilarity(t1, t2) {
   return 0.45 * jw + 0.35 * lev + 0.2 * tok;
 }
 
+function parseAuthorKey(key) {
+  const [surname, ...rest] = String(key).split(' ');
+  return { surname, initials: rest.join('') };
+}
+
 export function authorsSimilarity(a1, a2) {
-  const j = jaccard(a1, a2);
-  if (j === null) return 0.5;
-  const s1 = a1.map((k) => k.split(' ')[0]);
-  const s2 = a2.map((k) => k.split(' ')[0]);
-  const sj = jaccard(s1, s2) ?? 0;
-  return 0.6 * j + 0.4 * sj;
+  const empty1 = !a1 || a1.length === 0;
+  const empty2 = !a2 || a2.length === 0;
+  if (empty1 && empty2) return 0.5;
+  if (empty1 || empty2) return 0.2;
+  const m1 = new Map(a1.map((k) => { const p = parseAuthorKey(k); return [p.surname, p.initials]; }));
+  const m2 = new Map(a2.map((k) => { const p = parseAuthorKey(k); return [p.surname, p.initials]; }));
+  const union = new Set([...m1.keys(), ...m2.keys()]);
+  let sum = 0;
+  for (const surname of union) {
+    const i1 = m1.get(surname);
+    const i2 = m2.get(surname);
+    if (i1 === undefined || i2 === undefined) continue; // автор есть только в одной записи
+    if (i1 === i2) sum += 1;
+    else if (i1.startsWith(i2) || i2.startsWith(i1)) sum += 0.9; // разное число инициалов
+    else sum += 0.3; // одна фамилия, разные инициалы
+  }
+  return sum / union.size;
 }
 
 export function tagsSimilarity(t1, t2) {

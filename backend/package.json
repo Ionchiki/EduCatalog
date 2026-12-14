@@ -9,7 +9,8 @@
     "migrate": "node scripts/migrate.js",
     "gen:dataset": "node scripts/generate-dataset.js",
     "experiment": "node scripts/run-experiment.js",
-    "check:sim": "node scripts/check-similarity.js"
+    "check:sim": "node scripts/check-similarity.js",
+    "renorm": "node scripts/renormalize.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
