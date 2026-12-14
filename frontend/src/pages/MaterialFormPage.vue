@@ -2,11 +2,13 @@
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api } from '../api.js';
+import BackToCatalog from '../components/BackToCatalog.vue';
 
 const route = useRoute();
 const router = useRouter();
 const isEdit = !!route.params.id;
 const error = ref('');
+const catalogId = ref(route.params.catalogId || null);
 const form = ref({
   title: '', authors: '', year: '', type: '', subject: '', tags: '', source_url: '', description: ''
 });
@@ -14,11 +16,16 @@ const form = ref({
 onMounted(async () => {
   if (!isEdit) return;
   const { data } = await api.get(`/materials/${route.params.id}`);
+  catalogId.value = data.catalog_id;
   form.value = { ...data, year: data.year ?? '', tags: (data.tags || []).join(', ') };
 });
 
 async function save() {
   error.value = '';
+  if (!form.value.title.trim()) {
+    error.value = 'Название обязательно для заполнения';
+    return;
+  }
   const payload = {
     title: form.value.title,
     authors: form.value.authors || null,
@@ -31,8 +38,8 @@ async function save() {
   };
   try {
     if (isEdit) await api.patch(`/materials/${route.params.id}`, payload);
-    else await api.post(`/catalogs/${route.params.catalogId}/materials`, payload);
-    router.back();
+    else await api.post(`/catalogs/${catalogId.value}/materials`, payload);
+    router.push(`/catalogs/${catalogId.value}`);
   } catch (e) {
     error.value = e.response?.data?.error || 'Ошибка сохранения';
   }
@@ -41,16 +48,17 @@ async function save() {
 
 <template>
   <div class="narrow" style="max-width:640px">
+    <BackToCatalog v-if="catalogId" :catalog-id="catalogId" />
     <h1>{{ isEdit ? 'Редактирование' : 'Новый материал' }}</h1>
     <form @submit.prevent="save">
       <label>Название* <input v-model="form.title" required /></label>
-      <label>Авторы <input v-model="form.authors" placeholder="Иванов И., Петров П." /></label>
-      <label>Год <input v-model="form.year" type="number" /></label>
-      <label>Тип <input v-model="form.type" placeholder="книга / курс / статья" /></label>
-      <label>Предмет <input v-model="form.subject" /></label>
-      <label>Теги (через запятую) <input v-model="form.tags" /></label>
-      <label>Источник URL <input v-model="form.source_url" /></label>
-      <label>Описание <textarea v-model="form.description" rows="3"></textarea></label>
+      <label>Авторы (необязательно) <input v-model="form.authors" placeholder="Иванов И., Петров П." /></label>
+      <label>Год (необязательно) <input v-model="form.year" type="number" /></label>
+      <label>Тип (необязательно) <input v-model="form.type" placeholder="книга / курс / статья" /></label>
+      <label>Предмет (необязательно) <input v-model="form.subject" /></label>
+      <label>Теги (необязательно, через запятую) <input v-model="form.tags" /></label>
+      <label>Источник URL (необязательно) <input v-model="form.source_url" /></label>
+      <label>Описание (необязательно) <textarea v-model="form.description" rows="3"></textarea></label>
       <button type="submit">Сохранить</button>
       <p v-if="error" class="error">{{ error }}</p>
     </form>

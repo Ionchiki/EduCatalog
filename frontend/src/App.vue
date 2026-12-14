@@ -12,9 +12,9 @@ function logout() {
 <template>
   <div>
     <nav v-if="store.isAuthed" class="navbar">
-      <strong>EduCatalog</strong>
+      <strong class="brand">EduCatalog</strong>
       <router-link to="/catalogs">Каталоги</router-link>
-      <button class="link" style="color:#93c5fd" @click="logout">Выйти</button>
+      <button class="link logout" @click="logout">Выйти</button>
     </nav>
     <main class="container">
       <router-view />

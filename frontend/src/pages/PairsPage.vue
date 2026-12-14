@@ -2,13 +2,17 @@
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { api } from '../api.js';
+import BackToCatalog from '../components/BackToCatalog.vue';
 
 const route = useRoute();
 const runId = route.params.runId;
 const pairs = ref([]);
 const choice = ref({});
+const catalogId = ref(null);
 
 async function load() {
+  const { data: run } = await api.get(`/dedup/runs/${runId}`);
+  catalogId.value = run.catalog_id;
   const { data } = await api.get(`/dedup/runs/${runId}/pairs`, { params: { status: 'pending' } });
   pairs.value = data;
 }
@@ -26,6 +30,7 @@ onMounted(load);
 
 <template>
   <div>
+    <BackToCatalog v-if="catalogId" :catalog-id="catalogId" />
     <h1>Подозрительные пары</h1>
     <p class="muted">Осталось разобрать: {{ pairs.length }}</p>
     <div v-for="p in pairs" :key="p.id" class="pair-card">

@@ -11,11 +11,15 @@ const router = useRouter();
 
 async function submit() {
   error.value = '';
+  if (password.value.length < 8) {
+    error.value = 'Пароль должен содержать не менее 8 символов';
+    return;
+  }
   try {
     await store.register(email.value, password.value);
     router.push('/catalogs');
   } catch (e) {
-    error.value = e.response?.data?.error || 'Ошибка регистрации (пароль минимум 8 символов)';
+    error.value = e.response?.data?.error || 'Ошибка регистрации';
   }
 }
 </script>

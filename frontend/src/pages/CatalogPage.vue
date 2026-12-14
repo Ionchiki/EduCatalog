@@ -56,9 +56,9 @@ onMounted(load);
           <td>{{ m.year }}</td>
           <td>{{ m.type }}</td>
           <td>{{ (m.tags || []).join(', ') }}</td>
-          <td>
-            <router-link :to="`/materials/${m.id}/edit`">Изм.</router-link>
-            <button class="link danger" @click="remove(m.id)">Удал.</button>
+          <td class="actions">
+            <router-link :to="`/materials/${m.id}/edit`">Изменить</router-link>
+            <button class="link danger" @click="remove(m.id)">Удалить</button>
           </td>
         </tr>
       </tbody>

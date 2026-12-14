@@ -2,6 +2,7 @@
 import { onMounted, onUnmounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { api } from '../api.js';
+import BackToCatalog from '../components/BackToCatalog.vue';
 
 const route = useRoute();
 const catalogId = route.params.catalogId;
@@ -26,6 +27,7 @@ onUnmounted(() => timer && clearInterval(timer));
 
 <template>
   <div>
+  <BackToCatalog :catalog-id="catalogId" />
     <h1>Поиск дубликатов</h1>
     <div class="row">
       <label>Порог схожести <input v-model.number="threshold" type="number" step="0.05" min="0" max="1" style="width:90px" /></label>

@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { api } from '../api.js';
+import BackToCatalog from '../components/BackToCatalog.vue';
 
 const route = useRoute();
 const catalogId = route.params.catalogId;
@@ -36,6 +37,7 @@ async function submit() {
 
 <template>
   <div>
+  <BackToCatalog :catalog-id="catalogId" />
     <h1>Импорт CSV</h1>
     <p class="muted">Колонки: title, authors, year, type, subject, tags, source_url, description</p>
     <input type="file" accept=".csv,text/csv" @change="onFile" />

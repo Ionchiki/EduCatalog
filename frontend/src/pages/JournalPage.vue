@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { api } from '../api.js';
+import BackToCatalog from '../components/BackToCatalog.vue';
 
 const route = useRoute();
 const events = ref([]);
@@ -14,6 +15,7 @@ onMounted(async () => {
 
 <template>
   <div>
+  <BackToCatalog :catalog-id="route.params.catalogId" />
     <h1>Журнал объединений</h1>
     <table>
       <thead><tr><th>Дата</th><th>Основная запись</th><th>Помечена дубликатом</th></tr></thead>
